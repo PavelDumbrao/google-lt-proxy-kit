@@ -21,7 +21,7 @@ Windows или пароль от компьютера, веди ученика �
 
 ```text
 # Residential static - LT
-46.202.46.111:46063:LOGIN:PASSWORD
+203.0.113.10:41234:LOGIN:PASSWORD
 ```
 
 - Строки с `#` — комментарии (там тип и страна прокси). Рабочая строка — `host:port:login:password`.
