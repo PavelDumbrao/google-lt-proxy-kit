@@ -1,0 +1,172 @@
+# Clash Verge Rev profile "full-lt": Telegram and ALL foreign sites go through the LT proxy,
+# Russian sites, local network and UDP (calls) go direct.
+# The agent replaces HOST, PORT, LOGIN, PASSWORD in BOTH proxies (LT and LT-TG).
+# Keep this file ASCII-only (Windows PowerShell 5.1 breaks UTF-8 files without BOM).
+# Do NOT publish or commit the filled file: it contains the proxy password.
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: true
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: false
+  # Telegram networks are not sniffed: sniffing breaks MTProto connections.
+  skip-dst-address:
+    - 91.105.192.0/23
+    - 91.108.4.0/22
+    - 91.108.8.0/22
+    - 91.108.12.0/22
+    - 91.108.16.0/22
+    - 91.108.20.0/22
+    - 91.108.56.0/22
+    - 95.161.64.0/20
+    - 149.154.160.0/20
+    - 185.76.151.0/24
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "+.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "+.ntp.org"
+  default-nameserver:
+    - 77.88.8.8
+    - 8.8.8.8
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  nameserver-policy:
+    "+.ru,+.su,+.xn--p1ai,+.xn--p1acf,+.yandex.net,+.yandex.com,+.ya.ru,+.yastatic.net,+.vk.com,+.userapi.com,+.mail.ru,+.ok.ru,+.mycdn.me":
+      - 77.88.8.8
+      - 77.88.8.1
+
+proxies:
+  - name: LT
+    type: socks5
+    server: HOST
+    port: PORT
+    username: LOGIN
+    password: PASSWORD
+    udp: false
+  # Same proxy nested inside itself. Russian DPI drops a plain SOCKS5 CONNECT to Telegram IPs;
+  # through the nested hop DPI only sees a connection to the proxy itself. Do not simplify to LT.
+  - name: LT-TG
+    type: socks5
+    server: HOST
+    port: PORT
+    username: LOGIN
+    password: PASSWORD
+    udp: false
+    dialer-proxy: LT
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [LT, DIRECT]
+  - name: GOOGLE
+    type: select
+    proxies: [LT]
+  - name: CLAUDE
+    type: select
+    proxies: [LT]
+
+rules:
+  # Local network: direct
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  # QUIC (UDP 443) cannot pass a SOCKS5 proxy without UDP: the browser falls back to TCP
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  # Google: Gemini, NotebookLM, AI Studio, Antigravity, account login
+  - DOMAIN-SUFFIX,google.com,GOOGLE
+  - DOMAIN-SUFFIX,google,GOOGLE
+  - DOMAIN-SUFFIX,goog,GOOGLE
+  - DOMAIN-SUFFIX,googleapis.com,GOOGLE
+  - DOMAIN-SUFFIX,gstatic.com,GOOGLE
+  - DOMAIN-SUFFIX,googleusercontent.com,GOOGLE
+  - DOMAIN-SUFFIX,google.dev,GOOGLE
+  - DOMAIN-SUFFIX,ggpht.com,GOOGLE
+  - DOMAIN-SUFFIX,gvt1.com,GOOGLE
+  - DOMAIN-SUFFIX,gvt2.com,GOOGLE
+  - DOMAIN-SUFFIX,withgoogle.com,GOOGLE
+  - DOMAIN-SUFFIX,recaptcha.net,GOOGLE
+  - DOMAIN-SUFFIX,1e100.net,GOOGLE
+  # Claude Code, Claude Desktop, claude.ai
+  - DOMAIN-SUFFIX,anthropic.com,CLAUDE
+  - DOMAIN-SUFFIX,claude.ai,CLAUDE
+  - DOMAIN-SUFFIX,claude.com,CLAUDE
+  - DOMAIN-SUFFIX,claudeusercontent.com,CLAUDE
+  # Telegram: domains and networks, through the nested proxy
+  - DOMAIN-SUFFIX,telegram.org,LT-TG
+  - DOMAIN-SUFFIX,telegram.me,LT-TG
+  - DOMAIN-SUFFIX,t.me,LT-TG
+  - DOMAIN-SUFFIX,telesco.pe,LT-TG
+  - DOMAIN-SUFFIX,tdesktop.com,LT-TG
+  - DOMAIN-SUFFIX,telegra.ph,LT-TG
+  - DOMAIN-SUFFIX,cdn-telegram.org,LT-TG
+  - IP-CIDR,91.108.4.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.108.8.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.108.12.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.108.16.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.108.20.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.108.56.0/22,LT-TG,no-resolve
+  - IP-CIDR,91.105.192.0/23,LT-TG,no-resolve
+  - IP-CIDR,149.154.160.0/20,LT-TG,no-resolve
+  - IP-CIDR,185.76.151.0/24,LT-TG,no-resolve
+  - IP-CIDR,95.161.64.0/20,LT-TG,no-resolve
+  # Other UDP (calls, games): the proxy has no UDP, so direct
+  - NETWORK,UDP,DIRECT
+  # Russian sites and services: direct
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - DOMAIN-SUFFIX,su,DIRECT
+  - DOMAIN-SUFFIX,xn--p1ai,DIRECT
+  - DOMAIN-SUFFIX,xn--p1acf,DIRECT
+  - DOMAIN-SUFFIX,xn--d1acj3b,DIRECT
+  - DOMAIN-SUFFIX,yandex.net,DIRECT
+  - DOMAIN-SUFFIX,yandex.com,DIRECT
+  - DOMAIN-SUFFIX,yastatic.net,DIRECT
+  - DOMAIN-SUFFIX,yandexcloud.net,DIRECT
+  - DOMAIN-SUFFIX,vk.com,DIRECT
+  - DOMAIN-SUFFIX,vk.me,DIRECT
+  - DOMAIN-SUFFIX,vkuser.net,DIRECT
+  - DOMAIN-SUFFIX,vkuseraudio.net,DIRECT
+  - DOMAIN-SUFFIX,vkuservideo.net,DIRECT
+  - DOMAIN-SUFFIX,userapi.com,DIRECT
+  - DOMAIN-SUFFIX,vk-portal.net,DIRECT
+  - DOMAIN-SUFFIX,mycdn.me,DIRECT
+  - DOMAIN-SUFFIX,wbstatic.net,DIRECT
+  - DOMAIN-SUFFIX,wbbasket.ru,DIRECT
+  - DOMAIN-SUFFIX,2gis.com,DIRECT
+  - DOMAIN-SUFFIX,kaspersky.com,DIRECT
+  # Heavy downloads that work from Russia anyway: direct (the proxy is shared and slow)
+  - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+  - DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,swcdn.apple.com,DIRECT
+  - DOMAIN-SUFFIX,zoom.us,DIRECT
+  - DOMAIN-SUFFIX,zoom.com,DIRECT
+  - GEOIP,RU,DIRECT
+  # Everything else (foreign sites): through the proxy
+  - MATCH,PROXY

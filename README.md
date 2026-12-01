@@ -1,33 +1,41 @@
-# Сервисы Google и Claude Code через литовский прокси
+# Google, Claude и Telegram через литовский прокси (Windows и macOS)
 
-Набор для ИИ-агента ученика: он сам ставит Clash Verge Rev и настраивает компьютер так, что
-**Gemini, NotebookLM, AI Studio, Google Antigravity** и вход в аккаунт Google идут через литовский прокси.
-Через тот же прокси агент пускает **Claude Code** (и с ним Claude Desktop и claude.ai).
-Весь остальной интернет идёт как обычно.
+Набор для ИИ-агента ученика: агент сам ставит Clash Verge Rev и настраивает компьютер так, что
+**Gemini, NotebookLM, AI Studio, Google Antigravity**, вход в аккаунт Google и **Claude** (Claude Code,
+Claude Desktop, claude.ai) идут через литовский прокси (CyberYozh или похожий SOCKS5). По желанию —
+ещё **Telegram и все зарубежные сайты**. Российские сайты и остальной интернет идут как обычно.
 
-Работает на macOS и Windows.
+Агент сам определяет систему и берёт подробную пошаговую инструкцию для Windows или для macOS.
 
 ## Как пользоваться
 
-1. Возьмите у преподавателя файл прокси (`proxy_credentials.txt`) и сохраните его на компьютер.
-2. Откройте своего агента (Claude Code, Codex, ZCode) и вставьте:
+1. Скачайте файл прокси (в кабинете CyberYozh — кнопка «Скачать .txt», протокол SOCKS5) и сохраните его на компьютер.
+2. Откройте своего агента (Claude Code, Codex, OpenCode, ZCode) и вставьте:
 
 ```text
 Открой https://github.com/PavelDumbrao/google-lt-proxy-kit и выполни задание из файла AGENT.md
 (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT.md).
-Мой файл прокси: <путь к proxy_credentials.txt>
+Мой файл прокси: <путь к файлу>
+Режим: google-lt (только Google и Claude) или full-lt (ещё Telegram и все зарубежные сайты).
 ```
 
-3. Делайте то, что попросит агент: пару кликов в Clash Verge Rev и пароль от компьютера при установке служебного режима.
-4. В конце полностью закройте и снова откройте Claude Code — он пойдёт через прокси.
+3. Делайте то, что попросит агент: на Windows — нажать «Да» в окне Windows (1–2 раза), на macOS —
+   один раз ввести пароль от компьютера.
+4. В конце перезапустите браузер, Claude и Antigravity.
 
-Если Claude Code у вас пока не запускается, дайте это задание другому агенту (Codex, ZCode):
-он настроит прокси, и Claude Code заработает.
+Если Claude Code у вас пока не запускается, дайте это задание другому агенту (Codex, OpenCode, ZCode).
 
-## Только Claude Code, без кликов
+## Режимы
 
-Если нужен только Claude Code в терминале и агент должен всё сделать сам (поставить mihomo, настроить,
-установить Claude Code), вставьте агенту (OpenCode, Codex, ZCode):
+| Режим | Через прокси | Напрямую |
+|---|---|---|
+| `google-lt` (по умолчанию) | Google, Claude | всё остальное |
+| `full-lt` | Google, Claude, Telegram, все зарубежные сайты | российские сайты, звонки (UDP), Windows Update, Zoom |
+
+## Только Claude Code, без Clash Verge Rev
+
+Если нужен только Claude Code в терминале и ставить Clash Verge Rev нельзя (нет прав администратора),
+вставьте агенту:
 
 ```text
 Открой https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-CLAUDE-CODE.md
@@ -35,18 +43,30 @@
 Мой прокси (SOCKS5, host:port:login:password): <строка прокси>
 ```
 
-Пароль от компьютера и Clash Verge Rev в этом варианте не нужны. От вас — только вход в аккаунт Claude в конце.
-
 ## Что внутри
 
-- [`AGENT.md`](AGENT.md) — пошаговое задание для агента.
-- [`AGENT-CLAUDE-CODE.md`](AGENT-CLAUDE-CODE.md) — задание «только Claude Code»: агент сам ставит mihomo и подключает Claude Code.
-- [`config/claude-code.template.yaml`](config/claude-code.template.yaml) — конфиг mihomo для этого задания.
-- [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — шаблон профиля: Google и Claude → прокси, остальное напрямую.
+- [`AGENT.md`](AGENT.md) — точка входа: файл прокси CyberYozh, проверка, выбор режима и системы.
+- [`AGENT-WINDOWS.md`](AGENT-WINDOWS.md) — подробно для Windows 10/11: установка, служба, профиль без
+  кликов, автозапуск, сторож, проверки, все известные грабли.
+- [`AGENT-MACOS.md`](AGENT-MACOS.md) — то же для macOS (Apple Silicon и Intel).
+- [`AGENT-CLAUDE-CODE.md`](AGENT-CLAUDE-CODE.md) — только Claude Code через локальный mihomo.
+- [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — профиль: Google и Claude → прокси.
+- [`config/full-lt.template.yaml`](config/full-lt.template.yaml) — профиль: ещё Telegram (через вложенный
+  прокси, обходит DPI) и все зарубежные сайты.
+- [`config/claude-code.template.yaml`](config/claude-code.template.yaml) — конфиг mihomo для задания «только Claude Code».
+
+## Частые вопросы
+
+- **Claude показывает «Вена».** Литовский IP CyberYozh в базах геолокации числится в Австрии. Это нормально.
+- **Telegram висит на «connecting…».** Нужен режим `full-lt`: в нём Telegram идёт через вложенный прокси,
+  который не режет DPI провайдера.
+- **Стоит другой VPN (Happ, Hiddify, v2rayN…).** Агент спросит разрешение и выключит его: два VPN вместе
+  не работают.
 
 ## Как выключить
 
 Clash Verge Rev → выключить «Режим TUN» или закрыть приложение. Интернет вернётся как был.
+Как удалить полностью — в конце инструкции для вашей системы.
 
 ## Безопасность
 
