@@ -2,8 +2,8 @@
 
 Набор для ИИ-агента ученика: агент сам ставит Clash Verge Rev и настраивает компьютер так, что
 **Gemini, NotebookLM, AI Studio, Google Antigravity**, вход в аккаунт Google и **Claude** (Claude Code,
-Claude Desktop, claude.ai) идут через литовский прокси (CyberYozh или похожий SOCKS5). По желанию —
-ещё **Telegram и все зарубежные сайты**. Российские сайты и остальной интернет идут как обычно.
+Claude Desktop, claude.ai) идут через литовский прокси (CyberYozh или похожий SOCKS5). Вместе с ними —
+**Telegram и все зарубежные сайты**. Российские сайты идут напрямую, как обычно.
 
 Агент сам определяет систему и берёт подробную пошаговую инструкцию для Windows или для macOS.
 
@@ -16,8 +16,12 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 Открой https://github.com/PavelDumbrao/google-lt-proxy-kit и выполни задание из файла AGENT.md
 (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT.md).
 Мой файл прокси: <путь к файлу>
-Режим: google-lt (только Google и Claude) или full-lt (ещё Telegram и все зарубежные сайты).
+Режим: full-lt.
 ```
+
+Режим `full-lt` стоит по умолчанию: через прокси идут Google, Claude, Telegram и все зарубежные сайты.
+Если нужны только Google и Claude, а остальной интернет пусть идёт напрямую, замените последнюю строку
+на `Режим: google-lt.`
 
 3. Делайте то, что попросит агент: на Windows — нажать «Да» в окне Windows (1–2 раза), на macOS —
    один раз ввести пароль от компьютера.
@@ -29,8 +33,8 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 
 | Режим | Через прокси | Напрямую |
 |---|---|---|
-| `google-lt` (по умолчанию) | Google, Claude | всё остальное |
-| `full-lt` | Google, Claude, Telegram, все зарубежные сайты | российские сайты, звонки (UDP), Windows Update, Zoom |
+| `full-lt` (по умолчанию) | Google, Claude, Telegram, все зарубежные сайты | российские сайты, звонки (UDP), Windows Update, Zoom |
+| `google-lt` | Google, Claude | всё остальное |
 
 ## Только Claude Code, без Clash Verge Rev
 
@@ -58,8 +62,8 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 ## Частые вопросы
 
 - **Claude показывает «Вена».** Литовский IP CyberYozh в базах геолокации числится в Австрии. Это нормально.
-- **Telegram висит на «connecting…».** Нужен режим `full-lt`: в нём Telegram идёт через вложенный прокси,
-  который не режет DPI провайдера.
+- **Telegram висит на «connecting…».** Скорее всего, профиль собран в режиме `google-lt`. Попросите агента
+  переключить на `full-lt`: в нём Telegram идёт через вложенный прокси, который не режет DPI провайдера.
 - **Стоит другой VPN (Happ, Hiddify, v2rayN…).** Агент спросит разрешение и выключит его: два VPN вместе
   не работают.
 
