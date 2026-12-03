@@ -1,10 +1,10 @@
 # macOS: Clash Verge Rev + литовский прокси (подробно, со всеми граблями)
 
 Это продолжение `AGENT.md`. Шаги 1–2 оттуда (файл прокси и проверка) уже сделаны, режим выбран
-(`google-lt` или `full-lt`). Здесь — установка и настройка на macOS (Apple Silicon и Intel).
+(`full-lt` по умолчанию или `google-lt`). Здесь — установка и настройка на macOS (Apple Silicon и Intel).
 
-Цель: Clash Verge Rev работает **всегда** (служба, режим TUN, автозапуск, сторож). Google, Claude
-(и в режиме full-lt — Telegram и зарубежные сайты) идут через прокси, всё остальное напрямую.
+Цель: Clash Verge Rev работает **всегда** (служба, режим TUN, автозапуск, сторож). Google, Claude, Telegram
+и зарубежные сайты идут через прокси (в режиме google-lt — только Google и Claude), всё остальное напрямую.
 От ученика нужен **пароль от Mac один раз** — при установке службы. Предупреди его заранее.
 
 Команды — для Terminal (zsh). `sudo` сам не вызывай: где нужны права, macOS покажет окно для пароля.
@@ -35,7 +35,7 @@
 uname -m                 # arm64 = Apple Silicon, x86_64 = Intel
 sw_vers -productVersion
 PROXY_FILE="ПУТЬ/К/ФАЙЛУ.txt"   # из сообщения ученика, в кавычках
-MODE="google-lt"                # или full-lt
+MODE="full-lt"                  # по умолчанию; google-lt — только если ученик прямо попросил
 LINE=$(grep -v '^[[:space:]]*#' "$PROXY_FILE" | grep ':' | head -1 | tr -d '\r')
 IFS=: read -r PH PP PU PW <<<"$LINE"
 echo "proxy: $PH:$PP"           # логин и пароль не выводить

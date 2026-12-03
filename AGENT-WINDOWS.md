@@ -1,10 +1,10 @@
 # Windows: Clash Verge Rev + литовский прокси (подробно, со всеми граблями)
 
 Это продолжение `AGENT.md`. Шаги 1–2 оттуда (файл прокси и проверка) уже сделаны, режим выбран
-(`google-lt` или `full-lt`). Здесь — установка и настройка на Windows 10/11.
+(`full-lt` по умолчанию или `google-lt`). Здесь — установка и настройка на Windows 10/11.
 
-Цель: Clash Verge Rev работает **всегда** (служба, режим TUN, автозапуск, сторож). Google, Claude
-(и в режиме full-lt — Telegram и зарубежные сайты) идут через прокси, всё остальное напрямую.
+Цель: Clash Verge Rev работает **всегда** (служба, режим TUN, автозапуск, сторож). Google, Claude, Telegram
+и зарубежные сайты идут через прокси (в режиме google-lt — только Google и Claude), всё остальное напрямую.
 От ученика нужно только нажимать «Да» в окнах Windows «Разрешить этому приложению вносить изменения?».
 Таких окон будет 1–2. Предупреди его заранее.
 
@@ -69,7 +69,7 @@ whoami; $env:USERPROFILE; $env:TEMP
 
 ```powershell
 $ProxyFile = 'ПУТЬ\К\ФАЙЛУ.txt'     # из сообщения ученика
-$Mode      = 'google-lt'            # или 'full-lt'
+$Mode      = 'full-lt'              # по умолчанию; 'google-lt' — только если ученик прямо попросил
 $line = (Get-Content -LiteralPath $ProxyFile | Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' } | Select-Object -First 1).Trim()
 $H, $P, $U, $W = $line -split ':', 4
 "proxy: ${H}:${P}"                   # логин и пароль не выводить
