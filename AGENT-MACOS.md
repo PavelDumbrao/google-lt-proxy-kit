@@ -52,13 +52,63 @@ for s in "Wi-Fi" "Ethernet"; do networksetup -getwebproxy "$s" 2>/dev/null; netw
 ls /Library/LaunchDaemons ~/Library/LaunchAgents 2>/dev/null | grep -i -E 'happ|xray|sing|v2ray|hiddify|clash|mihomo|wireguard|amnezia'
 ```
 
-Если есть чужой VPN — объясни ученику, что два туннеля не уживаются, его VPN надо выключить и убрать из
-автозапуска, а Clash в режиме full-lt его заменит. **Спроси разрешение.** После «да»: выключить VPN в его
-приложении, закрыть приложение, убрать из «Системные настройки → Основные → Объекты входа», выключить
-системный прокси (`networksetup -setwebproxystate "Wi-Fi" off`, `-setsecurewebproxystate`, `-setsocksfirewallproxystate`).
-Что было — записать в `~/vpn-autostart-backup.txt`.
+Если есть чужой VPN — выключи его сам, без отдельного вопроса (правило из `AGENT.md`). Скажи ученику
+одной строкой: «У вас стоит Happ (или другой VPN). Два VPN вместе не работают, поэтому я его остановлю
+и уберу из автозапуска. Программу не удаляю: если Clash Verge перестанет работать, его можно открыть
+вручную». Рабочий (корпоративный) VPN не трогай, сначала спроси.
+
+Что выключать, видно по выводу первой команды шага 1. Программы Clash Verge (`verge` в имени) — не
+чужие. Голые ядра `mihomo` и `clash` в список ниже не входят: их запускают и другие программы как локальный прокси без TUN, они не мешают.
+Если в списке оказалось что-то, что не похоже на VPN-программу ученика, — не трогай это и спроси.
+
+```bash
+VPN_RX='happ|xray|sing-box|v2ray|hiddify|outline|amnezia|wireguard|nekoray|clashx|flclash|clash-win|clash for windows'
+BK=~/vpn-autostart-backup.txt
+echo "$(date '+%F %T') выключено агентом (программы не удалены)" >> "$BK"
+# 1. Объекты входа (Системные настройки → Основные → Объекты входа): убрать чужой VPN.
+#    macOS может спросить «Разрешить управлять System Events?» — ученик нажимает «Разрешить».
+osascript -e 'tell application "System Events" to get the name of every login item' | tr ',' '\n' | sed 's/^ *//' |
+  grep -i -E "$VPN_RX" | grep -v -i verge | while read -r N; do
+    echo "login item: $N" >> "$BK"
+    osascript -e "tell application \"System Events\" to delete login item \"$N\""
+  done
+# 2. Фоновые агенты пользователя: выключить (файл остаётся, вернуть — launchctl enable)
+for F in ~/Library/LaunchAgents/*.plist; do
+  L=$(/usr/libexec/PlistBuddy -c 'Print :Label' "$F" 2>/dev/null) || continue
+  echo "$L" | grep -q -i -E "$VPN_RX" && ! echo "$L" | grep -q -i verge || continue
+  echo "launch agent: $L ($F)" >> "$BK"
+  launchctl bootout "gui/$(id -u)/$L" 2>/dev/null; launchctl disable "gui/$(id -u)/$L"
+done
+# 3. Подключения VPN macOS (scutil): разорвать
+scutil --nc list | grep -i connected | grep -o '"[^"]*"' | tr -d '"' | while read -r N; do
+  echo "nc stop: $N" >> "$BK"; scutil --nc stop "$N"; done
+# 4. Закрыть сами программы
+pgrep -il "$VPN_RX" | grep -v -i verge | while read -r PID NAME; do
+  echo "process: $NAME" >> "$BK"
+  osascript -e "quit app \"$NAME\"" 2>/dev/null; sleep 1; kill "$PID" 2>/dev/null
+done
+# 5. Системный прокси выключить
+for s in "Wi-Fi" "Ethernet"; do
+  networksetup -setwebproxystate "$s" off 2>/dev/null
+  networksetup -setsecurewebproxystate "$s" off 2>/dev/null
+  networksetup -setsocksfirewallproxystate "$s" off 2>/dev/null
+done
+# 6. Системные службы чужого VPN (нужен пароль): только список, выключаются в шаге 3
+VPN_DAEMONS=$(for F in /Library/LaunchDaemons/*.plist; do
+  L=$(/usr/libexec/PlistBuddy -c 'Print :Label' "$F" 2>/dev/null) || continue
+  echo "$L" | grep -i -E "$VPN_RX" | grep -v -i verge; done)
+echo "daemons: $VPN_DAEMONS" | tee -a "$BK"
+```
+
+Если в приложении чужого VPN включена своя галочка «Запускать при входе», после шага 1 оно больше не
+стартует само. Если всё же стартует — попроси ученика снять эту галочку в его настройках.
+
+Процесс, который работает от имени системы (например, `xray` из службы), командой `kill` из-под
+пользователя не остановить — его выключит шаг 3 вместе со службой.
 
 Clash Verge Rev уже стоит и служба есть (`ls /Library/LaunchDaemons | grep clash-verge`)? Переходи к шагу 4.
+Но если список `VPN_DAEMONS` не пустой — сначала выключи чужие службы командой из шага 3, убрав из
+`CMD` установщик службы Clash (один пароль).
 
 ## Шаг 2. Скачать и установить Clash Verge Rev
 
@@ -82,6 +132,17 @@ rm -f /tmp/ClashVerge.dmg
 Скажи ученику: «Сейчас появится окно macOS — введите пароль от компьютера».
 ```bash
 osascript -e "do shell script quoted form of \"$APP/Contents/Resources/resources/clash-verge-service-install\" with administrator privileges"
+```
+Если в шаге 1 нашлись службы чужого VPN (`VPN_DAEMONS` не пустой), вместо команды выше выполни эту:
+она в том же окне пароля ставит службу Clash и выключает чужие службы (они остаются на диске, вернуть —
+`launchctl enable system/<имя>`):
+```bash
+CMD="'$APP/Contents/Resources/resources/clash-verge-service-install';"
+for L in $VPN_DAEMONS; do CMD="$CMD launchctl bootout system/$L; launchctl disable system/$L;"; done
+osascript -e "do shell script \"$CMD true\" with administrator privileges"
+```
+Проверка:
+```bash
 ls /Library/LaunchDaemons | grep -i clash-verge      # должна появиться ...clash-verge-rev.service.plist
 pgrep -fl clash-verge-service
 ```
@@ -226,4 +287,7 @@ Claude Desktop — https://claude.ai/download. Вход в аккаунт дел
 - Удалить: убрать сторож (команда выше и файл `~/Library/LaunchAgents/local.clash-verge-watchdog.plist`),
   в Clash Verge «Настройки» → «Служебный режим» → удалить службу (пароль от Mac), затем перенести
   «Clash Verge» из «Программ» в корзину.
-- Вернуть прежний VPN — по записям в `~/vpn-autostart-backup.txt`.
+- Прежний VPN не удалён. Если Clash Verge перестал работать: в Clash Verge выключить «Режим TUN», потом
+  открыть прежний VPN из «Программ» вручную. Вернуть его в автозапуск: «Системные настройки → Основные →
+  Объекты входа» → «+»; его фоновые службы — `launchctl enable` по записям в `~/vpn-autostart-backup.txt`.
+  Перед этим убрать Clash Verge из автозапуска, иначе два VPN будут спорить.

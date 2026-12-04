@@ -83,17 +83,57 @@ Get-NetAdapter | Where-Object Status -eq Up | ForEach-Object { "$($_.Name) | $($
 Get-Service | Where-Object { $_.Name -match 'happ|clash|mihomo|v2ray|sing|wireguard|amnezia' } | ForEach-Object { "$($_.Name) $($_.Status) $($_.StartType)" }
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer, AutoConfigURL
 (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties | Where-Object Name -notlike 'PS*' | ForEach-Object Name
+Get-ChildItem ([Environment]::GetFolderPath('Startup')) -EA 0 | ForEach-Object Name
 ```
 
 Признаки чужого VPN: процессы выше, адаптеры с `Tunnel`, `Wintun`, `TAP`, `WireGuard`, `happ-xray`,
 системный прокси `ProxyEnable=1` на `127.0.0.1:...`.
 
-Если чужой VPN есть — объясни ученику: два TUN не уживаются, его VPN надо выключить и убрать из
-автозапуска, а Clash в режиме full-lt его заменит (Telegram и зарубежные сайты). **Спроси разрешение.**
-После «да» — запиши, что было, в `%USERPROFILE%\vpn-autostart-backup.txt` и отключи его в шаге 2
-(в одном окне администратора вместе с установкой). Для Happ: служба `HappService` → `Disabled`,
-остановить `xray`, `happd`, `Happ`. Для остальных — аналогично: служба `Disabled`, процессы остановить,
-убрать из `Run` и папки «Автозагрузка». Системный прокси выключить (`ProxyEnable = 0`).
+Если чужой VPN есть — выключи его сам, без отдельного вопроса (правило из `AGENT.md`). Скажи ученику
+одной строкой: «У вас стоит Happ (или другой VPN). Два VPN вместе не работают, поэтому я его остановлю
+и уберу из автозапуска. Программу не удаляю: если Clash Verge перестанет работать, его можно открыть
+вручную». Рабочий (корпоративный) VPN не трогай, сначала спроси.
+
+Собери, что выключать. Программы Clash Verge (`verge` в имени) — не чужие. Голые ядра `mihomo` и `clash`
+в список не входят: их запускают и другие программы как локальный прокси без TUN, они не мешают.
+Если в списке оказалось что-то, что не похоже на VPN-программу ученика, — не трогай это и спроси.
+
+```powershell
+$VpnRx    = 'happ|xray|sing-box|v2ray|hiddify|outline|amnezia|wireguard|nekoray|clashx|flclash|clash-win|clash for windows'
+$VpnProcs = @(Get-Process | Where-Object { $_.Name -match $VpnRx -and $_.Name -notmatch 'verge' } | ForEach-Object Name | Sort-Object -Unique)
+$VpnSvcs  = @(Get-Service | Where-Object { $_.Name -match $VpnRx -and $_.Name -notmatch 'verge' } | ForEach-Object Name)
+$RunKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$VpnRun   = @((Get-ItemProperty $RunKey).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' -and $_.Name -match $VpnRx -and $_.Name -notmatch 'verge' } | ForEach-Object Name)
+$Startup  = [Environment]::GetFolderPath('Startup')
+$VpnLnk   = @(Get-ChildItem $Startup -EA 0 | Where-Object { $_.Name -match $VpnRx -and $_.Name -notmatch 'verge' } | ForEach-Object Name)
+"processes: $($VpnProcs -join ', ') | services: $($VpnSvcs -join ', ') | run: $($VpnRun -join ', ') | startup: $($VpnLnk -join ', ')"
+```
+
+Убери из автозапуска пользователя (без прав администратора) и запиши, что было. Автозапуск выключается
+так же, как кнопкой «Отключить» в Диспетчере задач → «Автозагрузка»: запись остаётся, ученик может
+включить её обратно там же.
+
+```powershell
+if ($VpnProcs + $VpnSvcs + $VpnRun + $VpnLnk) {
+$Backup = "$env:USERPROFILE\vpn-autostart-backup.txt"
+$off = [byte[]](3,0,0,0,0,0,0,0,0,0,0,0)      # «Отключено» в Диспетчере задач
+$ap  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
+foreach ($k in "$ap\Run", "$ap\StartupFolder") { if (-not (Test-Path $k)) { New-Item $k -Force | Out-Null } }   # -Force по существующему разделу стёр бы его
+$lines = @("$(Get-Date -Format s) выключено агентом (программы не удалены)")
+foreach ($n in $VpnRun) { $lines += "Run: $n = $((Get-ItemProperty $RunKey).$n)"; Set-ItemProperty "$ap\Run" -Name $n -Value $off -Type Binary }
+foreach ($n in $VpnLnk) { $lines += "Startup: $Startup\$n"; Set-ItemProperty "$ap\StartupFolder" -Name $n -Value $off -Type Binary }
+foreach ($n in $VpnSvcs) { $s = Get-Service $n; $lines += "Service: $n $($s.Status) $($s.StartType)" }
+$lines += "Processes: $($VpnProcs -join ', ')"
+Add-Content -LiteralPath $Backup -Value $lines -Encoding UTF8
+if ($VpnProcs) { Get-Process -Name $VpnProcs -EA 0 | Stop-Process -Force -EA 0 }   # процессы от имени системы остановит шаг 2
+}
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -Name ProxyEnable -Value 0
+```
+
+Службы чужого VPN (у Happ — `HappService`, его `xray` работает от имени системы) останавливаются и
+переводятся в `Disabled` в шаге 2, в том же окне администратора, что и установка. Если Clash Verge уже
+установлен и шаги 2–3 ты пропускаешь, а у чужого VPN есть служба — запусти отдельно только блок
+«другой VPN» из скрипта шага 2 (одно окно UAC).
 
 Clash Verge Rev уже установлен? Тогда шаги 2–3 пропусти, если служба `clash_verge_service` есть и
 работает; переходи к шагу 4 (профиль).
@@ -127,16 +167,18 @@ $log = 'C:\Users\Public\clash-admin.log'; Start-Transcript $log -Force | Out-Nul
 Start-Process -FilePath '__SETUP__' -ArgumentList '/S' -Wait
 & 'C:\Program Files\Clash Verge\resources\clash-verge-service-install.exe'
 "service installer exit: $LASTEXITCODE"
-# --- только если ученик разрешил выключить Happ (для другого VPN — аналогично) ---
-# Get-Service HappService -EA 0 | % { Stop-Service $_.Name -Force -EA 0; Set-Service $_.Name -StartupType Disabled }
-# Get-Process xray,happd,Happ -EA 0 | Stop-Process -Force
+# --- другой VPN (шаг 1): остановить и убрать из автозапуска, программу не удалять ---
+foreach ($n in '__VPN_SVCS__'.Split(',', [StringSplitOptions]::RemoveEmptyEntries)) {
+  Get-Service $n -EA 0 | % { Stop-Service $_.Name -Force -EA 0; Set-Service $_.Name -StartupType Disabled; "vpn service off: $($_.Name)" } }
+foreach ($n in '__VPN_PROCS__'.Split(',', [StringSplitOptions]::RemoveEmptyEntries)) { Get-Process $n -EA 0 | Stop-Process -Force -EA 0 }
 Get-Service clash_verge_service | % { "clash service: $($_.Status) $($_.StartType)" }
 Stop-Transcript | Out-Null
 '@
 $admin = $admin.Replace('__SETUP__', $setup)     # полный путь: у окна администратора может быть другой TEMP
+$admin = $admin.Replace('__VPN_SVCS__', ($VpnSvcs -join ',')).Replace('__VPN_PROCS__', ($VpnProcs -join ','))
 [IO.File]::WriteAllText('C:\Users\Public\clash-admin.ps1', $admin)
 Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\Public\clash-admin.ps1"'
-Get-Content 'C:\Users\Public\clash-admin.log' | Select-String 'exit|service|error|Exception'
+Get-Content 'C:\Users\Public\clash-admin.log' | Select-String 'exit|service|vpn|error|Exception'
 Remove-Item 'C:\Users\Public\clash-admin.ps1', 'C:\Users\Public\clash-admin.log' -EA 0
 ```
 
@@ -322,4 +364,8 @@ Claude Code (старые соединения живут пару минут).
 - Удалить: удалить задачу `schtasks /Delete /TN "Clash Verge watchdog" /F`, значение `Clash Verge` в
   `HKCU\...\Run`, файл `%USERPROFILE%\clash-watchdog.vbs`, затем «Параметры → Приложения → Clash Verge →
   Удалить» (служба удалится вместе с программой).
-- Вернуть прежний VPN — по записям в `%USERPROFILE%\vpn-autostart-backup.txt`.
+- Прежний VPN не удалён. Если Clash Verge перестал работать: в Clash Verge выключить «Режим TUN», потом
+  открыть прежний VPN вручную из меню «Пуск». Вернуть его в автозапуск: Диспетчер задач → «Автозагрузка»
+  → «Включить»; его службу — «Службы» → тип запуска «Автоматически» (что было — в
+  `%USERPROFILE%\vpn-autostart-backup.txt`). Перед этим убрать Clash Verge из автозапуска, иначе два VPN
+  будут спорить.
