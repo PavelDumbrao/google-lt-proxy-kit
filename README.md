@@ -1,8 +1,9 @@
-# Google, Claude и Telegram через литовский прокси (Windows и macOS)
+# Google, Claude, ChatGPT и Telegram через литовский прокси (Windows и macOS)
 
 Набор для ИИ-агента ученика: агент сам ставит Clash Verge Rev и настраивает компьютер так, что
 **Gemini, NotebookLM, AI Studio, Google Antigravity**, вход в аккаунт Google и **Claude** (Claude Code,
-Claude Desktop, claude.ai) идут через литовский прокси (CyberYozh или похожий SOCKS5). Вместе с ними —
+Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) идут через литовский прокси
+(CyberYozh или похожий SOCKS5). Все ИИ-сервисы собраны в одну группу `AI`. Вместе с ними —
 **Telegram и все зарубежные сайты**. Российские сайты идут напрямую, как обычно.
 
 Агент сам определяет систему и берёт подробную пошаговую инструкцию для Windows или для macOS.
@@ -19,8 +20,8 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 Режим: full-lt.
 ```
 
-Режим `full-lt` стоит по умолчанию: через прокси идут Google, Claude, Telegram и все зарубежные сайты.
-Если нужны только Google и Claude, а остальной интернет пусть идёт напрямую, замените последнюю строку
+Режим `full-lt` стоит по умолчанию: через прокси идут Google, Claude, ChatGPT, Telegram и все зарубежные сайты.
+Если нужны только ИИ-сервисы (Google, Claude, ChatGPT), а остальной интернет пусть идёт напрямую, замените последнюю строку
 на `Режим: google-lt.`
 
 3. Делайте то, что попросит агент: на Windows — нажать «Да» в окне Windows (1–2 раза), на macOS —
@@ -33,8 +34,8 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 
 | Режим | Через прокси | Напрямую |
 |---|---|---|
-| `full-lt` (по умолчанию) | Google, Claude, Telegram, все зарубежные сайты | российские сайты, звонки (UDP), Windows Update, Zoom |
-| `google-lt` | Google, Claude | всё остальное |
+| `full-lt` (по умолчанию) | Google, Claude, ChatGPT, Telegram, все зарубежные сайты | российские сайты, звонки (UDP), Windows Update, Zoom |
+| `google-lt` | Google, Claude, ChatGPT | всё остальное |
 
 ## Только Claude Code, без Clash Verge Rev
 
@@ -54,7 +55,7 @@ Claude Desktop, claude.ai) идут через литовский прокси (
   кликов, автозапуск, сторож, проверки, все известные грабли.
 - [`AGENT-MACOS.md`](AGENT-MACOS.md) — то же для macOS (Apple Silicon и Intel).
 - [`AGENT-CLAUDE-CODE.md`](AGENT-CLAUDE-CODE.md) — только Claude Code через локальный mihomo.
-- [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — профиль: Google и Claude → прокси.
+- [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — профиль: Google, Claude и ChatGPT (группа `AI`) → прокси.
 - [`config/full-lt.template.yaml`](config/full-lt.template.yaml) — профиль: ещё Telegram (через вложенный
   прокси, обходит DPI) и все зарубежные сайты.
 - [`config/claude-code.template.yaml`](config/claude-code.template.yaml) — конфиг mihomo для задания «только Claude Code».
@@ -62,6 +63,9 @@ Claude Desktop, claude.ai) идут через литовский прокси (
 ## Частые вопросы
 
 - **Claude показывает «Вена».** Литовский IP CyberYozh в базах геолокации числится в Австрии. Это нормально.
+- **ChatGPT не открывается или пишет «unsupported country».** Профиль собран до 04.12.2026, в нём не было
+  доменов OpenAI. Попросите агента: «Обнови профиль Clash Verge по свежему шаблону из набора
+  google-lt-proxy-kit, режим оставь прежний». Все ИИ-сервисы теперь в одной группе `AI`.
 - **Telegram висит на «connecting…».** Скорее всего, профиль собран в режиме `google-lt`. Попросите агента
   переключить на `full-lt`: в нём Telegram идёт через вложенный прокси, который не режет DPI провайдера.
 - **Стоит другой VPN (Happ, Hiddify, v2rayN…).** Агент спросит разрешение и выключит его: два VPN вместе
