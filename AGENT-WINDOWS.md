@@ -177,6 +177,12 @@ $Prof = "$DD\profiles\$Uid.yaml"
 [IO.File]::WriteAllText($Prof, $t, $utf8)
 [IO.File]::WriteAllText("$env:USERPROFILE\lt-proxy.yaml", $t, $utf8)      # копия для ученика
 
+# Свои списки ученика (AGENT-SITES.md): создать пустыми, существующие не трогать
+New-Item "$DD\rules" -ItemType Directory -Force | Out-Null
+foreach ($n in 'my-direct', 'my-proxy') { if (-not (Test-Path "$DD\rules\$n.yaml")) { [IO.File]::WriteAllText("$DD\rules\$n.yaml", "payload:`n", $utf8) } }
+# Список российских сайтов geosite.dat: Clash Verge кладёт его сам при первом запуске
+if (-not (Test-Path "$DD\geosite.dat")) { Copy-Item 'C:\Program Files\Clash Verge\resources\geosite.dat' $DD -EA 0 }
+
 & 'C:\Program Files\Clash Verge\verge-mihomo.exe' -t -d $DD -f $Prof 2>&1 | Select-Object -Last 1
 ```
 

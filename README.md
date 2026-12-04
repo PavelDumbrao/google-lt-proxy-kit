@@ -54,6 +54,7 @@ Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) ид�
 - [`AGENT-WINDOWS.md`](AGENT-WINDOWS.md) — подробно для Windows 10/11: установка, служба, профиль без
   кликов, автозапуск, сторож, проверки, все известные грабли.
 - [`AGENT-MACOS.md`](AGENT-MACOS.md) — то же для macOS (Apple Silicon и Intel).
+- [`AGENT-SITES.md`](AGENT-SITES.md) — проверить сайт и пустить его напрямую или через прокси (списки ученика).
 - [`AGENT-CLAUDE-CODE.md`](AGENT-CLAUDE-CODE.md) — только Claude Code через локальный mihomo.
 - [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — профиль: Google, Claude и ChatGPT (группа `AI`) → прокси.
 - [`config/full-lt.template.yaml`](config/full-lt.template.yaml) — профиль: ещё Telegram (через вложенный
@@ -63,6 +64,12 @@ Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) ид�
 ## Частые вопросы
 
 - **Claude показывает «Вена».** Литовский IP CyberYozh в базах геолокации числится в Австрии. Это нормально.
+- **Сайт не открывается, тормозит или пишет «недоступно в вашей стране».** Российские сайты идут напрямую
+  (примерно 98% сервисов: `.ru`/`.рф`, общий список российских сервисов и всё на российских адресах),
+  остальное через прокси. Если какой-то сайт пошёл не туда, напишите агенту:
+  «Проверь сайт example.com по заданию https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-SITES.md».
+  Он проверит маршрут и при необходимости внесёт сайт в ваш список «напрямую» или «через прокси».
+  Можно и прямо: «Пусти example.ru напрямую» / «Пусти example.com через прокси».
 - **ChatGPT не открывается или пишет «unsupported country».** Профиль собран до 04.12.2026, в нём не было
   доменов OpenAI. Попросите агента: «Обнови профиль Clash Verge по свежему шаблону из набора
   google-lt-proxy-kit, режим оставь прежний». Все ИИ-сервисы теперь в одной группе `AI`.
