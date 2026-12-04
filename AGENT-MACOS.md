@@ -108,6 +108,10 @@ H="$PH" P="$PP" U="$PU" W="$PW" perl -0pe '
   s/username: LOGIN/username: \x27$u\x27/g; s/password: PASSWORD/password: \x27$w\x27/g;' \
   /tmp/lt.template.yaml > "$PROF"
 chmod 600 "$PROF"; cp "$PROF" "$HOME/lt-proxy.yaml"; chmod 600 "$HOME/lt-proxy.yaml"; rm -f /tmp/lt.template.yaml
+# Свои списки ученика (AGENT-SITES.md): создать пустыми, существующие не трогать
+mkdir -p "$DD/rules"; for n in my-direct my-proxy; do [ -f "$DD/rules/$n.yaml" ] || printf 'payload:\n' > "$DD/rules/$n.yaml"; done
+# Список российских сайтов geosite.dat: Clash Verge кладёт его сам при первом запуске
+[ -f "$DD/geosite.dat" ] || cp "$APP/Contents/Resources/resources/geosite.dat" "$DD/"
 grep -cE 'server: HOST|LOGIN|PASSWORD|port: PORT' "$PROF"   # должно быть 0
 "$APP/Contents/MacOS/verge-mihomo" -t -d "$DD" -f "$PROF" 2>&1 | tail -1   # ...test is successful
 ```

@@ -51,6 +51,20 @@ proxies:
     password: PASSWORD
     udp: false
 
+# Свои списки ученика (их правит агент по AGENT-SITES.md). Файлы лежат рядом с профилем в папке
+# Clash Verge, поэтому обновление профиля по свежему шаблону их не затирает.
+rule-providers:
+  my-direct:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/my-direct.yaml
+  my-proxy:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/my-proxy.yaml
+
 proxy-groups:
   # Одна группа для всех ИИ-сервисов: Google, Claude, ChatGPT
   - name: AI
@@ -61,6 +75,9 @@ proxy-groups:
 rules:
   # QUIC (UDP 443) не проходит через этот прокси: браузер сам перейдёт на обычный TCP.
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  # Свои сайты ученика — раньше всех остальных правил (AGENT-SITES.md)
+  - RULE-SET,my-direct,DIRECT
+  - RULE-SET,my-proxy,LT
   # Google, Gemini, NotebookLM, AI Studio, Antigravity, вход в аккаунт
   - DOMAIN-SUFFIX,google.com,AI
   - DOMAIN-SUFFIX,google,AI

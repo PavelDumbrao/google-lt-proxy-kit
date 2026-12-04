@@ -1,6 +1,7 @@
 # Clash Verge Rev profile "full-lt": AI services (Google, Claude, ChatGPT; group AI), Telegram and
 # ALL foreign sites go through the LT proxy,
-# Russian sites, local network and UDP (calls) go direct.
+# Russian sites (own list + geosite category-ru + GeoIP RU, ~98% of Russian services), local network
+# and UDP (calls) go direct. The student's own sites: rules/my-direct.yaml and rules/my-proxy.yaml.
 # The agent replaces HOST, PORT, LOGIN, PASSWORD in BOTH proxies (LT and LT-TG).
 # Keep this file ASCII-only (Windows PowerShell 5.1 breaks UTF-8 files without BOM).
 # Do NOT publish or commit the filled file: it contains the proxy password.
@@ -56,6 +57,9 @@ dns:
     - https://1.1.1.1/dns-query
     - https://8.8.8.8/dns-query
   nameserver-policy:
+    "geosite:category-ru":
+      - 77.88.8.8
+      - 77.88.8.1
     "+.ru,+.su,+.xn--p1ai,+.xn--p1acf,+.yandex.net,+.yandex.com,+.ya.ru,+.yastatic.net,+.vk.com,+.userapi.com,+.mail.ru,+.ok.ru,+.mycdn.me":
       - 77.88.8.8
       - 77.88.8.1
@@ -79,6 +83,20 @@ proxies:
     udp: false
     dialer-proxy: LT
 
+# Student's own lists (the agent edits them by AGENT-SITES.md). Files live next to the profile
+# in the Clash Verge data folder, so a profile update from a fresh template keeps them.
+rule-providers:
+  my-direct:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/my-direct.yaml
+  my-proxy:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/my-proxy.yaml
+
 proxy-groups:
   # One group for all AI services (Google, Claude, ChatGPT): switch them together if needed
   - name: AI
@@ -99,6 +117,9 @@ rules:
   - DOMAIN-SUFFIX,lan,DIRECT
   # QUIC (UDP 443) cannot pass a SOCKS5 proxy without UDP: the browser falls back to TCP
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  # Student's own sites first: they win over everything below (AGENT-SITES.md)
+  - RULE-SET,my-direct,DIRECT
+  - RULE-SET,my-proxy,LT
   # Google: Gemini, NotebookLM, AI Studio, Antigravity, account login
   - DOMAIN-SUFFIX,google.com,AI
   - DOMAIN-SUFFIX,google,AI
@@ -185,6 +206,9 @@ rules:
   - DOMAIN-SUFFIX,swcdn.apple.com,DIRECT
   - DOMAIN-SUFFIX,zoom.us,DIRECT
   - DOMAIN-SUFFIX,zoom.com,DIRECT
+  # Russian services outside the list above: community list geosite category-ru (Yandex, VK, Sber,
+  # banks, marketplaces, gov, telecom...) and any site hosted on a Russian IP
+  - GEOSITE,category-ru,DIRECT
   - GEOIP,RU,DIRECT
   # Everything else (foreign sites): through the proxy
   - MATCH,PROXY
