@@ -1,5 +1,5 @@
-# Профиль Clash Verge Rev: сервисы Google и Claude (Claude Code, Claude Desktop, claude.ai)
-# через литовский прокси, остальное напрямую.
+# Профиль Clash Verge Rev: сервисы Google, Claude (Claude Code, Claude Desktop, claude.ai)
+# и ChatGPT через литовский прокси, остальное напрямую. Все ИИ-сервисы в одной группе AI.
 # Агент подставляет HOST, PORT, LOGIN, PASSWORD из файла прокси ученика.
 # Готовый файл с паролем НЕ публиковать и НЕ коммитить.
 
@@ -52,11 +52,8 @@ proxies:
     udp: false
 
 proxy-groups:
-  - name: GOOGLE
-    type: select
-    proxies:
-      - LT
-  - name: CLAUDE
+  # Одна группа для всех ИИ-сервисов: Google, Claude, ChatGPT
+  - name: AI
     type: select
     proxies:
       - LT
@@ -65,28 +62,47 @@ rules:
   # QUIC (UDP 443) не проходит через этот прокси: браузер сам перейдёт на обычный TCP.
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
   # Google, Gemini, NotebookLM, AI Studio, Antigravity, вход в аккаунт
-  - DOMAIN-SUFFIX,google.com,GOOGLE
-  - DOMAIN-SUFFIX,google,GOOGLE
-  - DOMAIN-SUFFIX,goog,GOOGLE
-  - DOMAIN-SUFFIX,googleapis.com,GOOGLE
-  - DOMAIN-SUFFIX,gstatic.com,GOOGLE
-  - DOMAIN-SUFFIX,googleusercontent.com,GOOGLE
-  - DOMAIN-SUFFIX,google.dev,GOOGLE
-  - DOMAIN-SUFFIX,googleblog.com,GOOGLE
-  - DOMAIN-SUFFIX,googlesyndication.com,GOOGLE
-  - DOMAIN-SUFFIX,googletagmanager.com,GOOGLE
-  - DOMAIN-SUFFIX,google-analytics.com,GOOGLE
-  - DOMAIN-SUFFIX,ggpht.com,GOOGLE
-  - DOMAIN-SUFFIX,gvt1.com,GOOGLE
-  - DOMAIN-SUFFIX,gvt2.com,GOOGLE
-  - DOMAIN-SUFFIX,gvt3.com,GOOGLE
-  - DOMAIN-SUFFIX,withgoogle.com,GOOGLE
-  - DOMAIN-SUFFIX,recaptcha.net,GOOGLE
-  - DOMAIN-SUFFIX,1e100.net,GOOGLE
+  - DOMAIN-SUFFIX,google.com,AI
+  - DOMAIN-SUFFIX,google,AI
+  - DOMAIN-SUFFIX,goog,AI
+  - DOMAIN-SUFFIX,googleapis.com,AI
+  - DOMAIN-SUFFIX,gstatic.com,AI
+  - DOMAIN-SUFFIX,googleusercontent.com,AI
+  - DOMAIN-SUFFIX,google.dev,AI
+  - DOMAIN-SUFFIX,googleblog.com,AI
+  - DOMAIN-SUFFIX,googlesyndication.com,AI
+  - DOMAIN-SUFFIX,googletagmanager.com,AI
+  - DOMAIN-SUFFIX,google-analytics.com,AI
+  - DOMAIN-SUFFIX,ggpht.com,AI
+  - DOMAIN-SUFFIX,gvt1.com,AI
+  - DOMAIN-SUFFIX,gvt2.com,AI
+  - DOMAIN-SUFFIX,gvt3.com,AI
+  - DOMAIN-SUFFIX,withgoogle.com,AI
+  - DOMAIN-SUFFIX,recaptcha.net,AI
+  - DOMAIN-SUFFIX,1e100.net,AI
   # Claude Code, Claude Desktop, claude.ai, вход в аккаунт Anthropic
-  - DOMAIN-SUFFIX,anthropic.com,CLAUDE
-  - DOMAIN-SUFFIX,claude.ai,CLAUDE
-  - DOMAIN-SUFFIX,claude.com,CLAUDE
-  - DOMAIN-SUFFIX,claudeusercontent.com,CLAUDE
+  - DOMAIN-SUFFIX,anthropic.com,AI
+  - DOMAIN-SUFFIX,claude.ai,AI
+  - DOMAIN-SUFFIX,claude.com,AI
+  - DOMAIN-SUFFIX,claudeusercontent.com,AI
+  # ChatGPT, OpenAI API, Codex, Sora (список доменов: v2fly domain-list-community/data/openai)
+  - DOMAIN-SUFFIX,openai.com,AI
+  - DOMAIN-SUFFIX,chatgpt.com,AI
+  - DOMAIN-SUFFIX,chat.com,AI
+  - DOMAIN-SUFFIX,oaistatic.com,AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,AI
+  - DOMAIN-SUFFIX,oaistatsig.com,AI
+  - DOMAIN-SUFFIX,openai.org,AI
+  - DOMAIN-SUFFIX,sora.com,AI
+  - DOMAIN,openaiapi-site.azureedge.net,AI
+  - DOMAIN,production-openaicom-storage.azureedge.net,AI
+  - DOMAIN,openaicomproductionae4b.blob.core.windows.net,AI
+  - DOMAIN,openaiassets.blob.core.windows.net,AI
+  - DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,AI
+  - DOMAIN,openaicom.imgix.net,AI
+  - DOMAIN-REGEX,^chatgpt-async-webps-prod-.+\.webpubsub\.azure\.com$,AI
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI
+  - DOMAIN-SUFFIX,host.livekit.cloud,AI
+  - DOMAIN-SUFFIX,turn.livekit.cloud,AI
   # Всё остальное, включая YouTube, — напрямую (прокси общий, видео забьёт канал).
   - MATCH,DIRECT

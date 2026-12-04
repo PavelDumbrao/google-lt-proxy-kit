@@ -1,8 +1,8 @@
-# Задание для ИИ-агента: Google, Claude, Telegram и зарубежные сайты через литовский прокси
+# Задание для ИИ-агента: Google, Claude, ChatGPT, Telegram и зарубежные сайты через литовский прокси
 
 Ты — агент ученика (Claude Code, Codex, OpenCode, ZCode или похожий). Настрой его компьютер так, чтобы
 **Gemini, NotebookLM, AI Studio, Google Antigravity, вход в аккаунт Google и Claude** (Claude Code,
-Claude Desktop, claude.ai) работали через литовский прокси ученика, без плашки «not available in your
+Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) работали через литовский прокси ученика, без плашки «not available in your
 country». По умолчанию (режим full-lt) через тот же прокси идут ещё **Telegram и все зарубежные сайты**.
 Российские сайты идут напрямую, как обычно.
 
@@ -55,12 +55,12 @@ Windows: то же самое через `curl.exe` (он встроен в Wind
 
 **Режим по умолчанию — full-lt.** Про режим ученика не переспрашивай. Если режим не назван, назван
 `full-lt` или написан с ошибкой (например, `gfull-lt`) — бери full-lt. Режим google-lt бери, только когда
-ученик прямо написал `google-lt` или «только Google и Claude».
+ученик прямо написал `google-lt` или «только Google и Claude» (ChatGPT в google-lt тоже идёт через прокси).
 
 | Режим | Что идёт через прокси | Шаблон профиля |
 |---|---|---|
-| **full-lt** (по умолчанию) | Google, Claude, **Telegram и все зарубежные сайты**; российские сайты напрямую | `config/full-lt.template.yaml` |
-| **google-lt** | только Google и Claude, всё остальное напрямую | `config/google-lt.template.yaml` |
+| **full-lt** (по умолчанию) | Google, Claude, ChatGPT, **Telegram и все зарубежные сайты**; российские сайты напрямую | `config/full-lt.template.yaml` |
+| **google-lt** | только ИИ-сервисы: Google, Claude, ChatGPT; всё остальное напрямую | `config/google-lt.template.yaml` |
 
 В full-lt через прокси идёт весь зарубежный интернет, в том числе видео (YouTube), и Clash заменяет
 ученику его прежний VPN. Режим google-lt нужен тем, кто хочет, чтобы остальной интернет шёл напрямую,
@@ -102,8 +102,8 @@ Windows: то же самое через `curl.exe` (он встроен в Wind
 ## Важно знать ученику
 
 - Прокси общий на группу: не качайте через него большие файлы.
-- Пока открыт Clash Verge Rev и включён TUN — Google, Claude, Telegram и зарубежные сайты идут через прокси
-  (в режиме google-lt — только Google и Claude). Выключили — снова напрямую.
+- Пока открыт Clash Verge Rev и включён TUN — Google, Claude, ChatGPT, Telegram и зарубежные сайты идут через
+  прокси (в режиме google-lt — только Google, Claude и ChatGPT). Выключили — снова напрямую.
 - Claude может показывать в настройках местоположение «Вена» — это нормально для этого прокси.
 - Не передавайте файл прокси посторонним.
 - Google может попросить подтвердить вход (код на телефон) — адрес новый для вашего аккаунта, это нормально.
