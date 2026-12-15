@@ -54,6 +54,8 @@ Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) ид�
 - [`AGENT-WINDOWS.md`](AGENT-WINDOWS.md) — подробно для Windows 10/11: установка, служба, профиль без
   кликов, автозапуск, сторож, проверки, все известные грабли.
 - [`AGENT-MACOS.md`](AGENT-MACOS.md) — то же для macOS (Apple Silicon и Intel).
+- [`AGENT-CHINA.md`](AGENT-CHINA.md) — особенности для материкового Китая (за GFW): цепочка через рабочий
+  VPN (`CN-OUT → LT`) только для ИИ, обход сбросов GFW и `429`, китайский DNS и WeChat/Китай напрямую.
 - [`AGENT-SITES.md`](AGENT-SITES.md) — проверить сайт и пустить его напрямую или через прокси (списки ученика).
 - [`AGENT-CLAUDE-CODE.md`](AGENT-CLAUDE-CODE.md) — только Claude Code через локальный mihomo.
 - [`config/google-lt.template.yaml`](config/google-lt.template.yaml) — профиль: Google, Claude и ChatGPT (группа `AI`) → прокси.
@@ -78,6 +80,12 @@ Claude Desktop, claude.ai) и **ChatGPT** (chatgpt.com, OpenAI API, Codex) ид�
 - **Стоит другой VPN (Happ, Hiddify, v2rayN…).** Агент сам остановит его и уберёт из автозапуска: два VPN
   вместе не работают. Программу он не удаляет. Если Clash Verge вдруг перестанет работать, выключите в нём
   «Режим TUN» и откройте прежний VPN вручную.
+- **Я нахожусь в Китае (за GFW).** В материковом Китае файрвол режет прямой `SOCKS5` и рвёт Google через
+  обычный `HTTP`, поэтому нужен особый профиль с цепочкой через ваш рабочий в Китае VPN (`CN-OUT → LT`,
+  подробнее в [`AGENT-CHINA.md`](AGENT-CHINA.md)). Просто допишите в запрос агенту: «Я в Китае, выполни
+  также AGENT-CHINA.md» — агент сам встроит ваш сервер из Happ/Hiddify в Clash Verge, пустит через
+  литовский прокси только Google/Claude/ChatGPT, а Telegram и остальной интернет — через сервер VPN
+  (WeChat и китайские сайты пойдут напрямую).
 
 ## Как выключить
 

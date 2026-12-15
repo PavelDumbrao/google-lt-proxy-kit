@@ -49,8 +49,12 @@ Windows: то же самое через `curl.exe` (он встроен в Wind
 работают. Главное — не `RU`.
 
 - `rejected` / `authentication failed` — неверный логин или пароль: остановись, попроси свежий файл.
-- Таймаут — проверь интернет без прокси. Интернет есть, а прокси молчит — остановись и сообщи (возможно,
-  кончился срок прокси в кабинете CyberYozh).
+- Таймаут — проверь интернет без прокси (`curl -s https://ipinfo.io/json`).
+  - **Если без прокси `ipinfo.io` показывает `"country": "CN"` (материковый Китай) или ученик сказал, что он в Китае:**
+    в Китае файрвол (GFW) режет прямой `SOCKS5`, рвёт открытый `HTTP CONNECT` на Google/ChatGPT (`connection reset by peer`),
+    а при прямом `full-lt` прокси ловит `429`. Не пытайся чинить прямой схемой — **сразу переходи к `AGENT-CHINA.md`**
+    (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-CHINA.md).
+  - Если страна не `CN`, интернет есть, а прокси молчит — остановись и сообщи (возможно, кончился срок прокси в кабинете CyberYozh).
 
 ## Шаг 3. Выбери режим и выполни инструкцию для своей системы
 
@@ -73,6 +77,9 @@ Windows: то же самое через `curl.exe` (он встроен в Wind
   (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-WINDOWS.md)
 - **macOS** → `AGENT-MACOS.md`
   (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-MACOS.md)
+- **Если ученик в материковом Китае (за GFW)** → дополнительно выполни `AGENT-CHINA.md`
+  (сырой текст: https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/AGENT-CHINA.md) —
+  цепочка `рабочий VPN (CN-OUT) → литовский прокси (LT)` только для ИИ, китайский DNS и `GEOSITE,cn,DIRECT`.
 
 Шаблоны профилей:
 - https://raw.githubusercontent.com/PavelDumbrao/google-lt-proxy-kit/main/config/google-lt.template.yaml
